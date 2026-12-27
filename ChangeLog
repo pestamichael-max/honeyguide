@@ -1,0 +1,24 @@
+2026-12-08  Griswold & Hamilton  <noreply@griswold-hamilton.invalid>
+
+	Initial draft of Honeyguide (GH-HONEYGUIDE-001), version 0.1.0.
+
+	* honeyguide/db.py: New file.  SQLite schema; ISO 8601 change log.
+	* honeyguide/normalize.py: New file.  Title parsing, version-kind
+	taxonomy, work_key and recording_key; reupload deduplication policy.
+	* honeyguide/ingest.py: New file.  Takeout watch-history.json reader
+	with music classifier, review queue and listener rulings.
+	* honeyguide/http.py: New file.  Cached, rate-limited JSON fetcher.
+	* honeyguide/sources.py: New file.  Last.fm, MusicBrainz and
+	ListenBrainz Labs adapters.
+	* honeyguide/graph.py: New file.  Seeds (artists and remixers),
+	breadth-first expansion, reciprocal-rank fusion.
+	* honeyguide/dig.py: New file.  Personalized PageRank walk, obscurity
+	bias, novelty filter, most-probable trails, deep-cut track choice.
+	* honeyguide/versions.py: New file.  Vertical dig over versions of
+	cherished works, with kind affinity learnt from history.
+	* honeyguide/spotify.py: New file.  PKCE authorization, version-safe
+	matching, playlist writing against the February 2026 endpoints.
+	* honeyguide/cli.py, honeyguide/__main__.py: New files.  GNU-style CLI.
+	* tests/test_honeyguide.py, tests/fixtures/watch-history.json: New
+	files.  Twenty offline tests.
+	* DESIGN-SPEC.md: New file.  Minimum design specification.

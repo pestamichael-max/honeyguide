@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+# Listening history, results and login tokens are private.
+*.db
+*.db-*
+spotify-token.json
+/watch-history.json
+/Takeout/
