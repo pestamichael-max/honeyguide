@@ -1,3 +1,13 @@
+2026-12-27  Griswold & Hamilton  <noreply@griswold-hamilton.invalid>
+
+	A failed Last.fm lookup no longer stops 'dig'.
+
+	* honeyguide/cli.py (_Tolerant): New class.  Skip failed lookups,
+	stop asking after five in a row, report once.
+	(cmd_dig): Use it.
+	* tests/test_honeyguide.py: Four tests of the above.
+	* DESIGN-SPEC.md: Update verification and known limitations.
+
 2026-12-08  Griswold & Hamilton  <noreply@griswold-hamilton.invalid>
 
 	Initial draft of Honeyguide (GH-HONEYGUIDE-001), version 0.1.0.

@@ -17,14 +17,19 @@ Sources
     Python unittest: https://docs.python.org/3/library/unittest.html
 """
 
+import contextlib
+import io
 import json
 import os
 import unittest
+from argparse import Namespace
 from datetime import datetime, timezone
+from unittest import mock
 
-from honeyguide import db
+from honeyguide import cli, db
 from honeyguide.dig import dig, ppr
 from honeyguide.graph import fuse, seeds
+from honeyguide.http import FetchError
 from honeyguide.ingest import ingest
 from honeyguide.normalize import fold, parse_title
 from honeyguide.spotify import match_score
@@ -169,6 +174,69 @@ class TestGraphAndDig(unittest.TestCase):
         self.assertEqual(picks[0]["title"], "Niche Hit 3")   # deep cut
         far = next(p for p in picks if p["artist"] == "Far")
         self.assertEqual(far["trail"][-2:], ["Niche", "Far"])
+
+
+class FakeLastFm:
+    """Last.fm stand-in that fails for the artists named in BAD."""
+
+    def __init__(self, bad):
+        self.bad, self.calls = bad, 0
+
+    def _answer(self, name, answer):
+        self.calls += 1
+        if self.bad is None or name in self.bad:
+            raise FetchError(f"{name}: busy")
+        return answer
+
+    def listeners(self, name):
+        return self._answer(name, 900)
+
+    def top_tracks(self, name):
+        return self._answer(name, [(f"{name} Hit {i}", 0) for i in range(10)])
+
+
+class TestDigSurvivesFailedLookups(unittest.TestCase):
+
+    def run_dig(self, lastfm, offline=False):
+        """Run the 'dig' command over eight neighbours of a known artist."""
+        conn = fresh()
+        conn.execute("INSERT INTO artists VALUES ('machaki','Machaki',NULL,NULL)")
+        for i in range(8):
+            conn.execute("INSERT OR REPLACE INTO artists VALUES (?,?,NULL,NULL)",
+                         (f"n{i}", f"N{i}"))
+            conn.execute("INSERT INTO edges VALUES ('machaki',?,?,'{}')",
+                         (f"n{i}", 1.0 - i / 10))
+        out, err = io.StringIO(), io.StringIO()
+        args = Namespace(restart=0.15, beta=0.35, limit=8, per_artist=1,
+                         offline=offline)
+        with mock.patch.object(cli, "_lastfm", return_value=lastfm), \
+                contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(err):
+            cli.cmd_dig(conn, args)
+        return out.getvalue(), err.getvalue()
+
+    def test_one_failure_costs_only_its_own_titles(self):
+        out, err = self.run_dig(FakeLastFm({"N2"}))
+        self.assertIn("N1 - N1 Hit 3", out)
+        self.assertIn(" N2   [", out)               # kept, without a title
+        self.assertEqual(len(err.splitlines()), 1)
+        self.assertTrue(err.startswith("honeyguide: 2 Last.fm lookups failed"
+                                       " and 0 were not tried"))
+
+    def test_dead_service_is_soon_left_alone(self):
+        lastfm = FakeLastFm(None)
+        out, err = self.run_dig(lastfm)
+        self.assertIn(" N0   [", out)
+        self.assertEqual(lastfm.calls, 5)
+        self.assertIn("5 Last.fm lookups failed and 11 were not tried", err)
+
+    def test_offline_run_keeps_looking_in_the_cache(self):
+        out, _ = self.run_dig(FakeLastFm({f"N{i}" for i in range(7)}),
+                              offline=True)
+        self.assertIn("N7 - N7 Hit 3", out)
+
+    def test_no_failure_no_message(self):
+        self.assertEqual(self.run_dig(FakeLastFm(set()))[1], "")
 
 
 class FakeMB:

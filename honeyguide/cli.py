@@ -31,7 +31,7 @@ import os
 import sys
 
 from . import __version__, db, ingest as ingest_mod
-from .http import Fetcher
+from .http import Fetcher, FetchError
 from .sources import LastFm, ListenBrainz, MusicBrainz
 
 PROG = "honeyguide"
@@ -84,14 +84,65 @@ def cmd_expand(conn, a):
     print(f"{PROG}: {n} edges written")
 
 
+class _Tolerant:
+    """Last.fm lookups for 'dig' that skip failures instead of halting.
+
+    A failed lookup yields the empty answer 'dig' already copes with: no
+    audience figure, or no track list.  After GIVE_UP failures in a row the
+    service is taken to be down and is asked no more, since each try can
+    wait out a 30-second timeout.  An offline run never gives up: a miss
+    costs nothing and a later answer may be cached.
+    """
+
+    GIVE_UP = 5
+
+    def __init__(self, lastfm, offline=False):
+        self.lf, self.offline = lastfm, offline
+        self.failed = self.in_a_row = self.unasked = 0
+        self.first = None
+
+    def _try(self, lookup, name, empty):
+        if self.in_a_row >= self.GIVE_UP and not self.offline:
+            self.unasked += 1
+            return empty
+        try:
+            answer = lookup(name)
+        except FetchError as exc:
+            self.failed += 1
+            self.in_a_row += 1
+            self.first = self.first or str(exc)
+            return empty
+        self.in_a_row = 0
+        return answer
+
+    def listeners(self, name):
+        """Audience of NAME, or None if unknown or unavailable."""
+        return self._try(self.lf.listeners, name, None)
+
+    def top_tracks(self, name):
+        """Top tracks of NAME, or [] if unavailable."""
+        return self._try(self.lf.top_tracks, name, [])
+
+    def report(self):
+        """Say once, on standard error, what was missed."""
+        if self.failed:
+            print(f"{PROG}: {self.failed} Last.fm lookups failed and"
+                  f" {self.unasked} were not tried; results may lack track"
+                  f" titles or audience sizes (first: {self.first})",
+                  file=sys.stderr)
+
+
 def cmd_dig(conn, a):
     """Handle 'dig'."""
     from .dig import dig
     lf = _lastfm(Fetcher(conn, offline=a.offline))
+    lf = _Tolerant(lf, a.offline) if lf else None
     run_id, picks = dig(conn, restart=a.restart, beta=a.beta, limit=a.limit,
                         per_artist=a.per_artist,
                         listeners=lf.listeners if lf else None,
                         tracks=lf.top_tracks if lf else None)
+    if lf:
+        lf.report()
     print(run_id)
     _print_picks(picks)
 

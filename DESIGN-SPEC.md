@@ -70,7 +70,7 @@ Takeout JSON ─► ingest ─► normalize ─► [recordings ◄─ uploads �
 
 ## 8. Verification
 
-* **Done:** twenty offline tests pass, covering parsing, deduplication of the founding example, ingest filters, fusion, conservation of probability in the walk, novelty, obscurity, trails, version admission and version-safe Spotify matching. The command line was also tried by hand: ingest, review, `--version`, and an error message from `picks`.
+* **Done:** twenty-four offline tests pass, covering parsing, deduplication of the founding example, ingest filters, fusion, conservation of probability in the walk, novelty, obscurity, trails, failed Last.fm lookups (with a stand-in service), version admission and version-safe Spotify matching. The command line was also tried by hand: ingest, review, `--version`, and an error message from `picks`.
 * **Tried live on 2026-12-27, one artist each:** ListenBrainz Labs accepted `sources.LB_DEFAULT_ALGORITHM` and returned 100 artists. MusicBrainz artist and recording searches returned the expected shape, but only after several HTTP 503 (busy) replies.
 * **Not yet verified:** Last.fm and Spotify, which need keys, and any full run on a real history.
 
@@ -78,7 +78,7 @@ Takeout JSON ─► ingest ─► normalize ─► [recordings ◄─ uploads �
 
 ## 9. Known limitations
 
-* One failed or uncached Last.fm lookup stops `dig` with an error trace; busy services are not retried.
+* Busy services are not retried. When a Last.fm lookup fails, `dig` carries on without that artist's track titles or audience size and says so once at the end; after five failures in a row it stops asking.
 * A missing or malformed Takeout file also gives an error trace, not a `honeyguide: message` diagnostic.
 * A remix whose title carries no version note will be keyed as the original.
 * A cover is admitted only when its title says "cover" or its credit names a known artist.
