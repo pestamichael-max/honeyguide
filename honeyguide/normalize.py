@@ -161,7 +161,7 @@ def classify_segment(segment):
         hit = rx.search(text)
         if hit:
             # The agent is what remains once the kind words are excised,
-            # e.g. 'Machaki Remix' -> 'Machaki'; "Mike's VIP" -> "Mike's".
+            # e.g. 'Machaki Remix' -> 'Machaki'; "Alex's VIP" -> "Alex's".
             agent = (text[:hit.start()] + text[hit.end():]).strip(" -:")
             agent = re.sub(r"['’]s$", "", agent)      # possessive only
             agent = NOISE.sub("", agent).strip(" -:")
