@@ -24,4 +24,4 @@ Sources
     See DESIGN-SPEC.md for the full bibliography of APIs consulted.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

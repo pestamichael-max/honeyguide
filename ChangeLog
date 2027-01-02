@@ -1,5 +1,10 @@
 2027-01-02  Griswold & Hamilton  <noreply@griswold-hamilton.invalid>
 
+	* Version 0.1.1.
+	* honeyguide/__init__.py (__version__): 0.1.1.
+
+2027-01-02  Griswold & Hamilton  <noreply@griswold-hamilton.invalid>
+
 	* README.md: Rewrite in the Griswold & Hamilton README standard.
 	Add badges, a links row and a known-limitations section.  No change
 	in behaviour.
