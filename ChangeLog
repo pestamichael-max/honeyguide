@@ -1,3 +1,13 @@
+2027-01-02  Griswold & Hamilton  <noreply@griswold-hamilton.invalid>
+
+	* README.md: Rewrite in the Griswold & Hamilton README standard.
+	Add badges, a links row and a known-limitations section.  No change
+	in behaviour.
+	* .github/brand/badges/honeyguide-badge-licence.svg,
+	.github/brand/badges/honeyguide-badge-version.svg,
+	.github/brand/badges/honeyguide-badge-language.svg,
+	.github/brand/badges/honeyguide-badge-status.svg: New files.
+
 2026-12-27  Griswold & Hamilton  <noreply@griswold-hamilton.invalid>
 
 	A failed Last.fm lookup no longer stops 'dig'.
